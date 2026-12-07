@@ -1,0 +1,37 @@
+name: OneBuild
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows desktop
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Make sure the windows platform folder exists
+        shell: bash
+        run: |
+          if [ ! -d "windows" ]; then
+            flutter create --platforms=windows --project-name postbox .
+          fi
+      - name: Install dependencies
+        run: |
+          flutter --version
+          flutter pub get
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: app-windows
+          path: build/windows/**/runner/Release/**
+          if-no-files-found: warn
+
